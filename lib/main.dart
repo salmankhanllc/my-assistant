@@ -119,9 +119,56 @@ class TeamHomeScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
+        // Playbook card: 1 Dec 2026 ko lock hue teeno usool.
+        const PlaybookCard(),
+        const SizedBox(height: 8),
         // Har agent ke liye ek card.
         for (final Agent agent in agents) AgentCard(agent: agent),
       ],
+    );
+  }
+}
+
+// Playbook card: Demo-First Playbook ke teeno usool + standing note.
+// Home par note ke foran baad dikhta hai taake tareeqa hamesha samne rahe.
+class PlaybookCard extends StatelessWidget {
+  // Const constructor.
+  const PlaybookCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Card ke andar: heading, har usool ki do lines, phir standing note.
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Playbook ki heading + tareekh.
+            Text('Demo-First Playbook',
+                style: Theme.of(context).textTheme.titleMedium),
+            Text('Manager + Scout ke usool · lock 1 Dec 2026',
+                style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            // Har usool: agent ka naam + title bold, tafseel neeche.
+            for (final PlaybookRule rule in playbookRules)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${rule.agentName} — ${rule.title}',
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(rule.text),
+                  ],
+                ),
+              ),
+            // Standing hadd: outreach sal ke kahe baghair nahi.
+            const Text(playbookStandingNote,
+                style: TextStyle(fontStyle: FontStyle.italic)),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -205,6 +252,18 @@ void _showAgentSheet(BuildContext context, Agent agent) {
             const Text('Pehli report — 1 Dec 2026',
                 style: TextStyle(fontWeight: FontWeight.bold)),
             Text(agent.firstReport),
+            // Playbook usool — sirf un agents ke liye jin par laagu hain
+            // (Manager aur Scout); baqi ke liye ye hissa nahi dikhta.
+            if (agent.playbook.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              const Text('Playbook usool',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              for (final String rule in agent.playbook)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('• $rule'),
+                ),
+            ],
           ],
         ),
       );

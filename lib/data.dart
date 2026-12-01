@@ -25,6 +25,9 @@ class Agent {
   final String firstReport;
   // Agent ka apna rang — card, tile aur report bubble isi rang se pehchane jate hain.
   final Color color;
+  // Is agent par laagu Demo-First Playbook ke usool (sirf Manager aur
+  // Scout ke paas hain; baqi agents ke liye khaali list).
+  final List<String> playbook;
 
   // Const constructor: saare fields lazmi hain taake koi agent adhoora na bane.
   const Agent({
@@ -35,6 +38,7 @@ class Agent {
     required this.recordFile,
     required this.firstReport,
     required this.color,
+    this.playbook = const [],
   });
 
   // Naam ka pehla harf — avatar badge ke liye.
@@ -75,6 +79,11 @@ const List<Agent> agents = [
     firstReport:
         'FBDash 2.17 is live, the Post to Page fix is in progress, and the top Pages blocker is War Command Files identity verification.',
     color: Color(0xFF2F5DA8),
+    // Demo-First Playbook ke usool 1 aur 3 Manager ke hain (1 Dec 2026 lock).
+    playbook: [
+      'Demo first, pitch later: kisi Page owner ya client ko pitch se pehle us ke apne Page ka demo tayyar karke dikhana hai.',
+      'One monthly number: har offer hamesha ek hi monthly bundle number mein jayegi — alag alag chhoti prices kabhi nahi.',
+    ],
   ),
   Agent(
     name: 'Munshi',
@@ -119,8 +128,58 @@ const List<Agent> agents = [
     firstReport:
         'Ten findings are on record: three live watches are running, and two discoveries — the Swedish Gambler audit and the 100-channel list — still wait for your word.',
     color: Color(0xFFA87E14),
+    // Demo-First Playbook ka usool 2 Scout ka hai (1 Dec 2026 lock).
+    playbook: [
+      'No-system filter: research mein jin Pages, creators ya tools ke paas pehle se koi system ya automation nahi hai, wo sab se pehle flag honge — wohi prime target hain.',
+    ],
   ),
 ];
+
+// Playbook ka ek usool: kis agent ka hai, chhota title aur poori baat.
+class PlaybookRule {
+  // Usool kis agent ke naam se dikhe ga (masalan "Manager").
+  final String agentName;
+  // Usool ka chhota title (masalan "Demo first, pitch later").
+  final String title;
+  // Usool ki poori tafseel ek jumlay mein.
+  final String text;
+
+  // Const constructor: teeno fields lazmi hain.
+  const PlaybookRule({
+    required this.agentName,
+    required this.title,
+    required this.text,
+  });
+}
+
+// Demo-First Playbook — 1 Dec 2026 ko lock hue teeno usool.
+// Source: records/demo-first-playbook.md (Afaq Butt video analysis se,
+// sal ki manzoori ke saath team system mein shamil).
+const List<PlaybookRule> playbookRules = [
+  PlaybookRule(
+    agentName: 'Manager',
+    title: 'Demo first, pitch later',
+    text:
+        'Kisi Page owner ya client se baat se pehle us ke APNE Page ka demo tayyar — masalan us ke Page ki sample posting schedule ya report. Pehle dikhana, phir bechna.',
+  ),
+  PlaybookRule(
+    agentName: 'Manager',
+    title: 'One monthly number',
+    text:
+        'Har offer hamesha ek hi monthly bundle number mein jayegi — alag alag chhoti prices kabhi nahi.',
+  ),
+  PlaybookRule(
+    agentName: 'Scout',
+    title: 'No-system filter',
+    text:
+        'Research mein jin Pages, creators ya tools ke paas pehle se koi system ya automation nahi hai, wo sab se pehle flag honge — wohi prime target hain.',
+  ),
+];
+
+// Playbook ki standing hadd: ye sirf tareeqa hai — koi outreach,
+// message ya pitch sal ke kahe baghair nahi jayegi.
+const String playbookStandingNote =
+    'Ye sirf tareeqa hai — koi outreach, message ya pitch sal ke kahe baghair nahi jayegi.';
 
 // Records screen ka ek hissa: ek heading aur us ki lines.
 class RecordSection {
@@ -195,7 +254,7 @@ const List<RecordSection> recordSections = [
       'SalGuard — Phase 1 prototype, selftest 23/23; live tunnel test server ke baad.',
       'History Studio — local backend deliver; sal ke PC par install baqi.',
       'StoryCut — v1.1.0 deliver hua lekin sal ne reject karke delete kar diya.',
-      'My Assistant — ye app, v1.0.0 (isi team ki phone wali app).',
+      'My Assistant — ye app, v1.0.1 (isi team ki phone wali app; Demo-First Playbook shamil).',
     ],
   ),
 ];
