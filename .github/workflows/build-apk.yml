@@ -60,13 +60,13 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: My-Assistant-v1.0.0-apk
+          name: My-Assistant-v1.0.1-apk
           path: build/app/outputs/flutter-apk/my-assistant.apk
 
-      # Also attach the APK to a v1.0.0 release so it has a direct link
+      # Also attach the APK to a v1.0.1 release so it has a direct link
       - name: Attach APK to release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: My Assistant v1.0.0
+          tag_name: v1.0.1
+          name: My Assistant v1.0.1
           files: build/app/outputs/flutter-apk/my-assistant.apk
