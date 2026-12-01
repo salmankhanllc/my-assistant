@@ -1,0 +1,72 @@
+# My Assistant - cloud APK build.
+# GitHub's own machines run this, so the APK can be built even where a
+# local Gradle build is not possible. Runs on demand and on every push.
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+# The release step needs permission to create releases and upload files.
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      # Get the project code
+      - uses: actions/checkout@v4
+
+      # Java 17, needed by the Android build
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # The exact Flutter version this project was built and tested with
+      - name: Set up Flutter 3.50.1
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+
+      # Fetch the project packages
+      - name: Get packages
+        run: flutter pub get
+
+      # The app's own test suite must stay green
+      - name: Test the app
+        run: flutter test
+
+      # Restore the app's fixed signing key: the encrypted keystore lives
+      # in the repo (android/app/my-assistant-release.jks.enc); only the
+      # repo secret knows the password, so every build signs the same way
+      - name: Restore signing key
+        run: |
+          openssl enc -d -aes-256-cbc -pbkdf2 -in android/app/my-assistant-release.jks.enc -out android/app/my-assistant-release.jks -pass pass:"${{ secrets.KEYSTORE_PASSWORD }}"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=my-assistant-release.jks\n' "${{ secrets.KEYSTORE_PASSWORD }}" "${{ secrets.KEY_PASSWORD }}" "${{ secrets.KEY_ALIAS }}" > android/key.properties
+
+      # Build the release APK, signed with the restored key
+      - name: Build release APK
+        run: flutter build apk --release
+
+      # Give the APK its public download name
+      - name: Name the APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/my-assistant.apk
+
+      # Keep the APK as a downloadable build artifact
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: My-Assistant-v1.0.0-apk
+          path: build/app/outputs/flutter-apk/my-assistant.apk
+
+      # Also attach the APK to a v1.0.0 release so it has a direct link
+      - name: Attach APK to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: My Assistant v1.0.0
+          files: build/app/outputs/flutter-apk/my-assistant.apk
